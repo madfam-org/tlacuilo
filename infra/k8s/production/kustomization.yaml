@@ -22,7 +22,7 @@ resources:
 # change detection diffs before-SHA..HEAD; on the very first push there is no HEAD~1
 # and the build is SKIPPED — a second commit touching infra/k8s/production/ fixes it.
 images:
-- digest: sha256:9e6867bf0675e069b80463f5cc21f217bf856aad67dbf4a9763db5d18a4918e8
+- digest: sha256:f487a114b5d51629c41e8f82c88f2a4ff294d826517689b29f0040a80a4f9399
   name: ghcr.io/madfam-org/tlacuilo/tlacuilo-api
   newName: ghcr.io/madfam-org/tlacuilo/tlacuilo-api
 - digest: sha256:8ae08b7911105cc320b0c1f6f548f0cf631546f9c8fc0b15b2f49ebcc444651c
