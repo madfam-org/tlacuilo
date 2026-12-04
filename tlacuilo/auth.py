@@ -1,7 +1,7 @@
 """Janua RS256 verification (JWKS), the only identity tlacuilo knows.
 
 Callers are service clients (dhanam, karafiel) holding the role `tlacuilo:extract`
-granted through Janua app roles; the org claim scopes job visibility. No sessions, no
+granted through Janua app roles. One verified organization scopes every extraction. No sessions, no
 users, no API keys of our own — the same posture as karafiel/core/authentication.py."""
 
 from __future__ import annotations
@@ -16,6 +16,7 @@ from .settings import get_settings
 
 log = logging.getLogger(__name__)
 _jwks_client: jwt.PyJWKClient | None = None
+_ORGANIZATION_CLAIMS = ("org_id", "organization_id", "tenant_org", "org")
 
 
 def signing_key_for(token: str):
@@ -31,7 +32,7 @@ def signing_key_for(token: str):
 @dataclass(frozen=True)
 class Principal:
     sub: str
-    org_id: str | None
+    org_id: str
     roles: frozenset[str] = field(default_factory=frozenset)
 
 
@@ -48,6 +49,24 @@ def _roles(claims: dict) -> frozenset[str]:
     return frozenset(roles)
 
 
+def _organization_id(claims: dict) -> str:
+    scopes = [claims[key] for key in _ORGANIZATION_CLAIMS if claims.get(key) is not None]
+    org = scopes[0] if scopes else None
+    # Janua mirrors an organization-bound service token's org_id into tenant_id.
+    # That mirror must agree when present. It isn't a grant on its own.
+    tenant = claims.get("tenant_id")
+    if (
+        not isinstance(org, str)
+        or not 1 <= len(org) <= 128
+        or not org.isprintable()
+        or any(char.isspace() for char in org)
+        or any(scope != org for scope in scopes[1:])
+        or (tenant is not None and tenant != org)
+    ):
+        raise HTTPException(status_code=403, detail={"error": "organization_scope_required"})
+    return org
+
+
 def verify_token(token: str) -> Principal:
     s = get_settings()
     key = signing_key_for(token)
@@ -59,15 +78,14 @@ def verify_token(token: str) -> Principal:
         issuer=s.janua_base_url,
         options={"require": ["exp", "iat", "sub"]},
     )
-    org = claims.get("org_id") or claims.get("organization_id") or claims.get("tenant_org") or claims.get("org")
-    return Principal(sub=str(claims["sub"]), org_id=str(org) if org else None, roles=_roles(claims))
+    return Principal(sub=str(claims["sub"]), org_id=_organization_id(claims), roles=_roles(claims))
 
 
 async def require_principal(request: Request) -> Principal:
     s = get_settings()
     if s.auth_disabled:
         return Principal(
-            sub="local", org_id=request.headers.get("x-debug-org", "local"), roles=frozenset({s.required_role})
+            sub="local", org_id=request.headers.get("x-debug-org") or "local", roles=frozenset({s.required_role})
         )
     header = request.headers.get("authorization", "")
     if not header.lower().startswith("bearer "):

@@ -13,7 +13,7 @@ import json, re, sys
 rows = json.load(open("/tmp/licenses.json"))
 ALLOW = re.compile(r"MIT|BSD|Apache|ISC|PSF|Python Software Foundation|MPL|Mozilla|Unlicense|Zlib|HPND|CC0|LGPL|Historical", re.I)
 REVIEW = re.compile(r"AGPL|Affero|(?<!L)GPL", re.I)  # compatible with our AGPL-3.0, but a conscious choice
-DENY = re.compile(r"SSPL|Server Side Public|BUSL|Business Source|Commons Clause|Non-?Commercial|NC\b|Proprietary", re.I)
+DENY = re.compile(r"SSPL|Server Side Public|BUSL|Business Source|Commons Clause|Non-?Commercial|\bNC\b|Proprietary", re.I)
 # Packages whose PyPI metadata is empty/odd but whose license is known and permissive.
 KNOWN = {"pdfminer.six": "MIT", "pypdfium2": "Apache-2.0 OR BSD-3-Clause", "typing_extensions": "PSF", "certifi": "MPL-2.0", "pip-licenses": "MIT", "tlacuilo": "MADFAM proprietary (this repo)"}
 bad, unknown, review = [], [], []

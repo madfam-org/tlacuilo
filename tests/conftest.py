@@ -63,7 +63,14 @@ def _janua_keys(monkeypatch):
     yield
 
 
-def mint(roles=("tlacuilo:extract",), org="org-test", aud="tlacuilo", iss="https://auth.test.madfam.io", expired=False):
+def mint(
+    roles=("tlacuilo:extract",),
+    org="org-test",
+    aud="tlacuilo",
+    iss="https://auth.test.madfam.io",
+    expired=False,
+    **extra,
+):
     now = dt.datetime.now(dt.UTC)
     claims = {
         "sub": "svc-dhanam",
@@ -71,10 +78,11 @@ def mint(roles=("tlacuilo:extract",), org="org-test", aud="tlacuilo", iss="https
         "aud": aud,
         "iat": int(now.timestamp()),
         "exp": int((now + dt.timedelta(minutes=-5 if expired else 5)).timestamp()),
-        "org_id": org,
         "roles": list(roles),
     }
-    return jwt.encode(claims, _PRIVATE, algorithm="RS256", headers={"kid": "test"})
+    if org is not None:
+        claims["org_id"] = org
+    return jwt.encode({**claims, **extra}, _PRIVATE, algorithm="RS256", headers={"kid": "test"})
 
 
 @pytest.fixture
