@@ -95,8 +95,10 @@ curl -s -X POST localhost:8000/v1/extractions -H 'X-Sensitivity: restricted' \
 ```
 
 `AUTH_DISABLED` is honoured only when `TLACUILO_ENV` is `local` or `test`. In the cluster
-every call carries a Janua RS256 service token with the role `tlacuilo:extract` and an
-`X-Sensitivity` header from the closed enum `public | internal | confidential | restricted`.
+every extraction request carries a Janua RS256 service token with the role
+`tlacuilo:extract` and one unambiguous organization binding. Job reads require
+that same organization. Uploads also carry an `X-Sensitivity` header from the closed
+enum `public | internal | confidential | restricted`.
 
 ## M0 scope (this repo today)
 

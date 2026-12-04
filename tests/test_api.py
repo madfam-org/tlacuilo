@@ -1,5 +1,7 @@
 from decimal import Decimal
 
+import pytest
+
 from .conftest import mint
 from .synth import make_statement
 
@@ -31,6 +33,48 @@ def test_requires_bearer_and_role(client, token):
     assert r.status_code == 401 and r.json()["detail"]["reason"] == "ExpiredSignatureError"
     r = _post(client, mint(aud="someone-else"), pdf)
     assert r.status_code == 401
+
+
+@pytest.mark.parametrize(
+    "claims",
+    [
+        {"org": None},
+        {"org": ""},
+        {"org": "  "},
+        {"org": 123},
+        {"organization_id": "org-other"},
+        {"tenant_id": "org-other"},
+        {"org": None, "tenant_id": "org-test"},
+    ],
+)
+def test_extractions_require_unambiguous_signed_organization(client, claims):
+    signed = mint(**claims)
+    headers = {"Authorization": f"Bearer {signed}", "X-Sensitivity": "restricted"}
+    create = client.post("/v1/extractions", headers=headers)
+    read = client.get("/v1/extractions/fixture-missing-job", headers=headers)
+    for response in (create, read):
+        assert response.status_code == 403
+        assert response.json()["detail"] == {"error": "organization_scope_required"}
+
+
+def test_canonical_scoped_service_can_create_and_read_with_matching_legacy_claim(client):
+    tenant = "org-test"
+    signed = mint(
+        roles=("service_account",),
+        org=tenant,
+        tenant_id=tenant,
+        scope="tlacuilo:extract",
+        token_use="client_credentials",
+        actor_type="service_account",
+        sub="service-account:fixture",
+    )
+    pdf, _ = make_statement()
+    response = _post(client, signed, pdf)
+    assert response.status_code == 200
+    job_id = response.headers["X-Tlacuilo-Job"]
+    legacy = mint(org=None, organization_id=tenant, tenant_org=tenant)
+    read = client.get(f"/v1/extractions/{job_id}", headers={"Authorization": f"Bearer {legacy}"})
+    assert read.status_code == 200
 
 
 def test_sensitivity_is_required_and_closed(client, token):
