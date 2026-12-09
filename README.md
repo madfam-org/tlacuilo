@@ -190,3 +190,7 @@ Do these in order.
 Steps 4 and 5 can share one PR only if steps 1–3 are already done. Do not use
 `replicas` in git to park or unpark a live Deployment: the Application ignores
 `/spec/replicas` on existing Deployments, so only creation honours it.
+
+## Machine-readable capabilities
+
+- [tlacuilo capability inventory](docs/capability-inventory/tlacuilo.json)
