@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "product": "tlacuilo",
+  "service": "tlacuilo-api",
+  "owner": "madfam-org/tlacuilo",
+  "coverage": "partial",
+  "source_revision": "89afb20c5dd7421f2141f193a6535e169761e8a7",
+  "observed_at": "2026-12-09T13:15:05Z",
+  "capabilities": [
+    {
+      "id": "document-extraction",
+      "label": "Extracción de datos de documentos",
+      "job": "Enviar un documento autorizado para obtener una extracción estructurada con procedencia y validación.",
+      "audience": "authenticated",
+      "lifecycle": "implemented",
+      "evidence_url": "https://github.com/madfam-org/tlacuilo/blob/89afb20c5dd7421f2141f193a6535e169761e8a7/tlacuilo/api.py",
+      "surfaces": [
+        {
+          "kind": "api",
+          "entry": "POST /v1/extractions",
+          "action": "write",
+          "access": "authorized_caller",
+          "observed": "source_reviewed",
+          "evidence_url": "https://github.com/madfam-org/tlacuilo/blob/89afb20c5dd7421f2141f193a6535e169761e8a7/tlacuilo/api.py"
+        }
+      ],
+      "offers": []
+    },
+    {
+      "id": "extraction-contract",
+      "label": "Contrato del resultado de extracción",
+      "job": "Consultar los campos obligatorios y las clases documentales que reconoce el contrato de extracción.",
+      "audience": "public",
+      "lifecycle": "implemented",
+      "evidence_url": "https://github.com/madfam-org/tlacuilo/blob/89afb20c5dd7421f2141f193a6535e169761e8a7/scripts/mcp-server/server.py",
+      "surfaces": [
+        {
+          "kind": "mcp",
+          "entry": "get_extraction_result_contract",
+          "action": "read",
+          "access": "anonymous",
+          "observed": "source_reviewed",
+          "evidence_url": "https://github.com/madfam-org/tlacuilo/blob/89afb20c5dd7421f2141f193a6535e169761e8a7/scripts/mcp-server/server.py"
+        },
+        {
+          "kind": "browser",
+          "entry": "https://github.com/madfam-org/tlacuilo/blob/89afb20c5dd7421f2141f193a6535e169761e8a7/contracts/document-extraction.v1.json",
+          "action": "read",
+          "access": "anonymous",
+          "observed": "source_reviewed",
+          "evidence_url": "https://github.com/madfam-org/tlacuilo/blob/89afb20c5dd7421f2141f193a6535e169761e8a7/contracts/document-extraction.v1.json"
+        }
+      ],
+      "offers": []
+    }
+  ]
+}
