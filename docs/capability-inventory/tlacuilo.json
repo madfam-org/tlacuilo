@@ -4,16 +4,16 @@
   "service": "tlacuilo-api",
   "owner": "madfam-org/tlacuilo",
   "coverage": "partial",
-  "source_revision": "89afb20c5dd7421f2141f193a6535e169761e8a7",
-  "observed_at": "2026-12-09T13:15:05Z",
+  "source_revision": "178bb7ba87af28966961021abd9f09c9961d0bd4",
+  "observed_at": "2026-12-28T08:08:20+00:00",
   "capabilities": [
     {
       "id": "document-extraction",
       "label": "Extracción de datos de documentos",
-      "job": "Enviar un documento autorizado para obtener una extracción estructurada con procedencia y validación.",
+      "job": "Extraer datos de un documento autorizado y devolver la estructura con su procedencia y validación. El servicio que envía el documento conserva el original.",
       "audience": "authenticated",
       "lifecycle": "implemented",
-      "evidence_url": "https://github.com/madfam-org/tlacuilo/blob/89afb20c5dd7421f2141f193a6535e169761e8a7/tlacuilo/api.py",
+      "evidence_url": "https://github.com/madfam-org/tlacuilo/blob/178bb7ba87af28966961021abd9f09c9961d0bd4/tlacuilo/api.py#L143-L164",
       "surfaces": [
         {
           "kind": "api",
@@ -21,7 +21,8 @@
           "action": "write",
           "access": "authorized_caller",
           "observed": "source_reviewed",
-          "evidence_url": "https://github.com/madfam-org/tlacuilo/blob/89afb20c5dd7421f2141f193a6535e169761e8a7/tlacuilo/api.py"
+          "evidence_url": "https://github.com/madfam-org/tlacuilo/blob/178bb7ba87af28966961021abd9f09c9961d0bd4/tlacuilo/api.py#L103-L113",
+          "setup": "API interna para servicios autorizados. Indicar la sensibilidad del documento. El modo asíncrono requiere una referencia admitida y una cola configurada."
         }
       ],
       "offers": []
@@ -32,7 +33,7 @@
       "job": "Consultar los campos obligatorios y las clases documentales que reconoce el contrato de extracción.",
       "audience": "public",
       "lifecycle": "implemented",
-      "evidence_url": "https://github.com/madfam-org/tlacuilo/blob/89afb20c5dd7421f2141f193a6535e169761e8a7/scripts/mcp-server/server.py",
+      "evidence_url": "https://github.com/madfam-org/tlacuilo/blob/178bb7ba87af28966961021abd9f09c9961d0bd4/scripts/mcp-server/server.py#L64-L96",
       "surfaces": [
         {
           "kind": "mcp",
@@ -40,15 +41,39 @@
           "action": "read",
           "access": "anonymous",
           "observed": "source_reviewed",
-          "evidence_url": "https://github.com/madfam-org/tlacuilo/blob/89afb20c5dd7421f2141f193a6535e169761e8a7/scripts/mcp-server/server.py"
+          "evidence_url": "https://github.com/madfam-org/tlacuilo/blob/178bb7ba87af28966961021abd9f09c9961d0bd4/scripts/mcp-server/server.py#L64-L96",
+          "server": "Tlacuilo Extraction Result Contract",
+          "transport": "stdio",
+          "setup": "La herramienta local lee el esquema público en línea y verifica su versión fijada."
         },
         {
           "kind": "browser",
-          "entry": "https://github.com/madfam-org/tlacuilo/blob/89afb20c5dd7421f2141f193a6535e169761e8a7/contracts/document-extraction.v1.json",
+          "entry": "https://github.com/madfam-org/tlacuilo/blob/178bb7ba87af28966961021abd9f09c9961d0bd4/contracts/document-extraction.v1.json",
           "action": "read",
           "access": "anonymous",
           "observed": "source_reviewed",
-          "evidence_url": "https://github.com/madfam-org/tlacuilo/blob/89afb20c5dd7421f2141f193a6535e169761e8a7/contracts/document-extraction.v1.json"
+          "evidence_url": "https://github.com/madfam-org/tlacuilo/blob/178bb7ba87af28966961021abd9f09c9961d0bd4/contracts/document-extraction.v1.json#L1807-L1812",
+          "first_action": "Abrir el esquema publicado y revisar los campos obligatorios y los tipos de documento."
+        }
+      ],
+      "offers": []
+    },
+    {
+      "id": "extraction-job-result",
+      "label": "Recuperación de una extracción",
+      "job": "Consultar un trabajo de la misma organización. Al recoger un resultado asíncrono disponible, la lectura lo retira del almacén temporal. No se garantiza una segunda entrega.",
+      "audience": "authenticated",
+      "lifecycle": "implemented",
+      "evidence_url": "https://github.com/madfam-org/tlacuilo/blob/178bb7ba87af28966961021abd9f09c9961d0bd4/tlacuilo/api.py#L194-L208",
+      "surfaces": [
+        {
+          "kind": "api",
+          "entry": "GET /v1/extractions/{job_id}",
+          "action": "consume",
+          "access": "authorized_caller",
+          "observed": "source_reviewed",
+          "evidence_url": "https://github.com/madfam-org/tlacuilo/blob/178bb7ba87af28966961021abd9f09c9961d0bd4/tlacuilo/api.py#L194-L208",
+          "setup": "Usar el identificador del trabajo en la API interna. Reservar la lectura para el consumidor que debe recibir el resultado."
         }
       ],
       "offers": []
